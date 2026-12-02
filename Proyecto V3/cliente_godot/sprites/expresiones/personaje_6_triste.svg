@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="fondo" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#fbf1dc"/><stop offset="1" stop-color="#f1e0bf"/></radialGradient>
+<clipPath id="torso"><path d="M40 512 C50 440 90 405 160 390 L215 372 Q256 392 297 372 L352 390 C422 405 462 440 472 512 Z"/></clipPath>
+</defs>
+<rect width="512" height="512" fill="url(#fondo)"/>
+<!-- Torso: polo gris de rayas con camiseta roja -->
+<path d="M40 512 C50 440 90 405 160 390 L215 372 Q256 392 297 372 L352 390 C422 405 462 440 472 512 Z" fill="#6e7377" stroke="#2b2620" stroke-width="5"/>
+<g stroke="#d9d6cf" stroke-width="5" stroke-linecap="round">
+<path d="M150 404 H210 M302 404 H362 M108 426 H232 M280 426 H404 M80 448 H246 M266 448 H432 M62 470 H450 M52 492 H460"/>
+</g>
+<path d="M120 440 C130 470 132 495 128 512" stroke="#2b2620" stroke-width="3" fill="none" opacity="0.5"/>
+<path d="M392 440 C382 470 380 495 384 512" stroke="#2b2620" stroke-width="3" fill="none" opacity="0.5"/>
+<!-- Cuello -->
+<path d="M218 296 L218 374 Q256 394 294 374 L294 296 Z" fill="#d29b6e" stroke="#2b2620" stroke-width="4"/>
+<path d="M218 316 Q256 350 294 316 L294 334 Q256 366 218 334 Z" fill="#a9714a" opacity="0.55"/>
+<path d="M224 374 L256 424 L288 374 Q256 392 224 374 Z" fill="#c0392b" stroke="#2b2620" stroke-width="3"/>
+<path d="M198 358 L216 372 L250 422 L186 402 Z" fill="#5d6266" stroke="#2b2620" stroke-width="4" stroke-linejoin="round"/>
+<path d="M314 358 L296 372 L262 422 L326 402 Z" fill="#5d6266" stroke="#2b2620" stroke-width="4" stroke-linejoin="round"/>
+<path d="M256 424 V480" stroke="#2b2620" stroke-width="3"/>
+<circle cx="264" cy="442" r="4" fill="#e9e6df" stroke="#2b2620" stroke-width="2"/>
+<circle cx="264" cy="464" r="4" fill="#e9e6df" stroke="#2b2620" stroke-width="2"/>
+<!-- Orejas -->
+<ellipse cx="168" cy="232" rx="17" ry="27" fill="#d29b6e" stroke="#2b2620" stroke-width="4"/>
+<ellipse cx="344" cy="232" rx="17" ry="27" fill="#d29b6e" stroke="#2b2620" stroke-width="4"/>
+<path d="M164 220 q8 10 0 24 M348 220 q-8 10 0 24" stroke="#a9714a" stroke-width="3" fill="none"/>
+<!-- Cara -->
+<path d="M168 205 C166 140 205 112 256 112 C307 112 346 140 344 205 C344 262 330 300 300 322 C282 336 270 342 256 342 C242 342 230 336 212 322 C182 300 168 262 168 205 Z" fill="#d29b6e" stroke="#2b2620" stroke-width="5"/>
+<path d="M330 180 C338 240 326 292 296 320 C312 290 322 250 320 200 Z" fill="#b8805a" opacity="0.6"/>
+<path d="M210 312 C232 334 280 334 302 312 C290 330 272 342 256 342 C240 342 222 330 210 312 Z" fill="#7a5a48" opacity="0.18"/>
+<!-- Pelo corto, negro con canas en las sienes -->
+<path d="M164 214 C150 150 170 100 222 88 C236 70 272 66 294 80 C334 86 362 122 350 200 L340 210 C338 176 330 154 316 142 C298 154 268 150 250 138 C234 152 206 154 190 146 C178 162 174 186 174 212 Z" fill="#221c19" stroke="#2b2620" stroke-width="4" stroke-linejoin="round"/>
+<path d="M222 88 L210 64 L240 80 M264 72 L272 48 L286 76 M300 82 L324 64 L316 94 M190 104 L168 96 L186 122" fill="#221c19" stroke="#221c19" stroke-width="10" stroke-linejoin="round"/>
+<path d="M174 170 q4 18 2 38 M340 168 q-4 18 -2 40" stroke="#8a827c" stroke-width="4" fill="none" stroke-linecap="round"/>
+<!-- Nariz y lineas de expresion -->
+<path d="M258 232 L248 268 Q256 276 268 268" stroke="#8a5a3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M230 272 Q223 290 230 304 M282 272 Q289 290 282 304" stroke="#a9714a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d='M194 204 Q216 198 242 190 L242 199 Q216 206 196 213 Z' fill='#221c19'/><path d='M318 204 Q296 198 270 190 L270 199 Q296 206 316 213 Z' fill='#221c19'/>
+<path d="M198 224 Q220 214 242 224 Q220 231.5 198 224 Z" fill="#fffaf2" stroke="#2b2620" stroke-width="3"/>
+<circle cx="220" cy="228" r="7" fill="#3b2a20"/>
+<circle cx="223" cy="225" r="2.1" fill="#ffffff"/>
+<path d="M196 226 Q220 214 244 225" stroke="#221c19" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M270 224 Q292 214 314 224 Q292 231.5 270 224 Z" fill="#fffaf2" stroke="#2b2620" stroke-width="3"/>
+<circle cx="292" cy="228" r="7" fill="#3b2a20"/>
+<circle cx="295" cy="225" r="2.1" fill="#ffffff"/>
+<path d="M268 226 Q292 214 316 225" stroke="#221c19" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d='M234 310 Q256 298 278 310' stroke='#6b3a2a' stroke-width='4.5' fill='none' stroke-linecap='round'/>
+<path d='M206 236 q-4 12 0 18' stroke='#9fd3f0' stroke-width='4' fill='none' stroke-linecap='round'/>
+</svg>
