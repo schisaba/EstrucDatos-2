@@ -1,148 +1,208 @@
-# Investigación Forense y Juzgado Penal — Entrega 2
+# Investigación Forense y Juzgado Penal — Entrega 3
 
 ![C++](https://img.shields.io/badge/C%2B%2B-14-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Platform](https://img.shields.io/badge/SO-Linux%20%7C%20Windows-2ea44f?style=for-the-badge)
+![Godot](https://img.shields.io/badge/Godot-4.7-478CBF?style=for-the-badge&logo=godotengine&logoColor=white)
+![Platform](https://img.shields.io/badge/SO-Windows%20%7C%20Linux-2ea44f?style=for-the-badge)
 
-Juego interactivo de deducción forense y simulación judicial desarrollado en **C++** (motor lógico y servidor HTTP por sockets) con interfaz web ligera, creado para la asignatura **Estructuras de Datos** de la Universidad Nacional de Colombia.
+Juego de deducción forense y simulación judicial para la asignatura **Estructuras de Datos** (Universidad Nacional de Colombia).
+Toda la lógica y **todas las estructuras de datos** están programadas a mano en **C++** (`Estructuras.h` + `servidor.cpp`).
+La parte visual es un cliente en **Godot 4.7** (`cliente_godot/`) que solo dibuja el estado que le envía el servidor.
 
 > [!NOTE]
-> Toda la lógica algorítmica y la gestión manual de memoria se ejecutan en el servidor de C++ (`Estructuras.h` y `servidor.cpp`). La interfaz web (`index.html`, `styles.css`, `app.js`) actúa únicamente como capa visual compacta (`100vh` sin desplazamiento vertical), manteniendo las estructuras de datos invisibles para el jugador.
+> Novedades de la entrega 3: un **grafo** (tablero de corcho con hilos rojos) y un **diccionario** (tabla hash: índice invertido de rasgos), y la nueva interfaz en Godot.
 
 ---
 
-## Tabla de Contenidos
+## Tabla de contenidos
 
-1. [Descripción General](#descripción-general)
-2. [Estructuras de Datos y Complejidad](#estructuras-de-datos-y-complejidad)
-3. [Estructura del Proyecto](#estructura-del-proyecto)
-4. [Compilación y Ejecución](#compilación-y-ejecución)
-5. [Flujo de Juego (Noche y Día)](#flujo-de-juego-noche-y-día)
-6. [Endpoints del Servidor Local](#endpoints-del-servidor-local)
-7. [Documentación Adicional](#documentación-adicional)
-8. [Autores](#autores)
-
----
-
-## Descripción General
-
-Cada partida se desarrolla en un ciclo continuo de dos actos:
-
-* **Fase Nocturna (Rol de Investigador):** El jugador asigna un detective, inspecciona retratos, contextos y coartadas de cinco implicados, recolecta hasta **2 evidencias forenses** y selecciona exactamente **2 sospechosos** para llevar a juicio (los 3 restantes pasan a ser testigos). Si el culpable real queda libre entre los testigos, la investigación nocturna se reinicia.
-* **Fase Diurna (Rol de Juez):** En el estrado del tribunal se enfrentan los dos acusados con sus abogados defensores y el panel de tres testigos. El juez abre las **8 cartas probatorias** respetando tres fases procesales obligatorias, compara su peso incriminatorio en el panel lateral de relevancia y dicta sentencia. Al cerrar el último expediente, el servidor genera nuevos casos automáticamente para mantener la partida activa.
+1. [Cómo se juega](#cómo-se-juega)
+2. [Estructuras de datos](#estructuras-de-datos)
+3. [Estructura del proyecto](#estructura-del-proyecto)
+4. [Compilar y ejecutar](#compilar-y-ejecutar)
+5. [Rutas del servidor](#rutas-del-servidor)
+6. [Cambios respecto a la entrega 2](#cambios-respecto-a-la-entrega-2)
+7. [Autores](#autores)
 
 ---
 
-## Estructuras de Datos y Complejidad
+## Cómo se juega
 
-Todas las estructuras fueron programadas desde cero en `Estructuras.h` con gestión manual de memoria dinámica y liberación en cascada mediante destructores.
+Cada caso tiene una historia: afectado, lugar, método y hallazgo. Cada implicado tiene además relación con la víctima, un posible móvil, una coartada con horario y 4 rasgos. Dos implicados tienen móviles fuertes, así que el móvil solo no delata al culpable.
 
-| Estructura | Clase / Registro | Entrega | Rol en el sistema | Complejidad Temporal | Complejidad Espacial |
-| :--- | :--- | :---: | :--- | :--- | :--- |
-| **Registros y arreglos fijos** | `Detective[4]`, `Individuo[15]` | 1 | Plantilla de detectives y catálogo de implicados | Acceso `O(1)` | `O(1)` |
-| **Cola con Prioridad (Min-Heap dinámico)** | `ColaPrioridadCasos` | 1 *(opt. 2)* | Ordena expedientes por urgencia (`1` a `3`) con desempate FIFO por `idCaso` | Consulta `O(1)` / Inserción `O(log n)`* / Extracción `O(log n)` | `O(n)` |
-| **Pila dinámica (LIFO)** | `PilaEvidencias` | 1 | Almacena las pistas forenses recolectadas durante la noche | Apilar / Desapilar `O(1)` | `O(e)`, con `e <= 2` |
-| **Cola Circular de Coartadas** | `ColaCircularCoartadas` | 1 | Rota y reutiliza las coartadas entre los implicados de cada caso | Desencolar y rotar `O(1)` | `O(1)` (cap. 10) |
-| **Árbol Jerárquico de Búsqueda por Rangos** | `ArbolJuicio` | **2** | Modela el tribunal (`raíz -> 3 grupos -> 8 cartas`) manteniendo intervalos ordenados `[idMin, idMax]` | Búsqueda `O(log V)` / Construcción y liberación `O(V)` | `O(V)`, con `V = 12` (`O(1)` aux. en búsqueda) |
-| **Cola Circular de Turnos** | `ColaCircularTurnos` | **2** | Controla el orden procesal en 3 fases: Testigos -> Abogados -> Acusaciones | Consulta / Avance `O(1)` | `O(1)` (cap. 3) |
-| **Montículo Binario de Máximos** | `MonticuloBinario` | **2** | Ordena en vivo las pruebas abiertas según su puntaje incriminatorio | Inserción `O(log k)` / Ranking `O(k log k)` | `O(k)`, con `k <= 8` |
+**Noche — investigador** (estética de escritorio de inspección de documentos):
 
-> [!TIP]
-> *Variables de análisis:* `n` = casos en cola, `e` = evidencias apiladas en la noche (máx. 2), `V` = nodos del árbol del tribunal (12 fijos) y `k` = pruebas reveladas en el juzgado (máx. 8).
-> *La inserción en `ColaPrioridadCasos` es `O(log n)` amortizado al duplicar la capacidad del arreglo dinámico cuando se llena. En `ArbolJuicio`, la búsqueda dirigida aplica búsqueda binaria en cada nivel sin explorar ramas hermanas (`O(h * log b) = O(log V)`).
+1. Asigna un detective (barra superior). El **expediente** del caso aparece sobre la mesa.
+2. Llama a cada implicado a la **cabina de interrogatorio** desde la fila de la izquierda. Su **ficha de identidad** y su **declaración de coartada** caen sobre la mesa. Todos los documentos se arrastran y se acomodan a gusto; "Ordenar mesa" los devuelve a su lugar.
+3. Cada ficha revisada se anota en la **libreta** (diccionario rasgo → personas).
+4. **Recolectar evidencia** trae **objetos gráficos** hallados en la escena: pelos de perro, una colilla, marcas de llanta... El jugador deduce qué rasgo del culpable revela cada uno. Doble clic para ampliar.
+5. En el **tablero de corcho**, arrastra desde una evidencia hasta la foto de quien encaje con ella para tender un **hilo rojo** (arista del grafo). Un hilo falso es una **amonestación** (−10 pts).
+6. Sella a **2 sospechosos** y pasa al día. Solo hay **2 intentos**: si el culpable queda libre dos veces, el caso se **archiva sin resolver**.
+
+**Día — juez** (estilo juicio con diálogos y objeciones):
+
+1. La sala se ve en primera persona desde el estrado. Clic en un personaje para ver su perfil y las pruebas que ya presentó.
+2. Las 8 cartas del estrado se abren en orden: fase 1 testigos → fase 2 abogados → fase 3 acusaciones. Cada carta reproduce una **escena de diálogo**: retrato grande, placa con el nombre y caja de texto, con **expresiones por bloque** (seguro, nervioso, enojado, sorprendido, triste).
+   - Cuando un abogado presenta pruebas aparece el estallido **"¡OBJECIÓN!"**.
+   - Cuando un sospechoso acusa al otro aparece el **corte dramático "¡TE EQUIVOCAS!"** (banda naranja, líneas de velocidad y el retrato entrando de lado).
+3. Los testigos revelan una pista nueva (testimonio clave). Llévala al corcho: solo el culpable conecta con todas.
+4. El culpable miente sobre su horario. Vuelve a abrir su acusación, pulsa **¡Objeción!** y presenta el registro que lo contradice (+50 pts).
+5. **Sentencia** (el mazo): elige al culpable. Cada caso termina con una calificación (S, A, B, C o F).
+
+`F1` abre un **panel técnico** que muestra el estado interno de todas las estructuras (útil para la sustentación).
+
+### El profesor
+
+El **Profesor Hernán Robledo** es un personaje especial dibujado en el estilo del juego, con 6 expresiones propias: `sprites/personaje_6.svg` y `sprites/expresiones/personaje_6_*.svg`. Aparece en el primer caso y luego en la mitad de los casos, a veces como culpable. Para cambiar su nombre o rasgos, edita la última entrada de `CatalogoIndividuos` en `Estructuras.h`.
+
+### Expresiones de los demás personajes
+
+El juego busca automáticamente `cliente_godot/sprites/expresiones/<sprite>_<emocion>.png` (o `.svg`). Por ejemplo: `personaje_3_nervioso.png`, `abogado_a_seguro.png`.
+
+- **Emociones:** `seguro`, `nervioso`, `enojado`, `sorprendido`, `triste`.
+- **Si la imagen no existe**, la emoción se simula con movimiento, color y un icono (sudor, enojo, sorpresa, tristeza).
+
+Basta con agregar las imágenes en esa carpeta; no hay que tocar código.
 
 ---
 
-## Estructura del Proyecto
+## Estructuras de datos
+
+| Estructura | Clase | Entrega | Uso en el juego | Complejidad |
+| :--- | :--- | :---: | :--- | :--- |
+| Registros y arreglos | `Individuo`, `Detective[4]`, `CatalogoIndividuos[15]` | 1 | Catálogo de personas y detectives | Acceso `O(1)` |
+| Cola con prioridad (min-heap) | `ColaPrioridadCasos` | 1 | Expedientes ordenados por urgencia | Frente `O(1)`, insertar/extraer `O(log n)` |
+| Pila | `PilaEvidencias` | 1 | Expediente de pistas (2 nocturnas + testimonio) | Apilar `O(1)` |
+| Cola circular | `ColaCircularCoartadas` | 1 | Reparte coartadas (declaración + lugar) | Rotar `O(1)` |
+| Árbol por rangos | `ArbolJuicio` | 2 | Tribunal: raíz → 3 grupos → 8 cartas | Búsqueda `O(log V)` |
+| Cola circular de turnos | `ColaCircularTurnos` | 2 | Orden de las 3 fases del juicio | `O(1)` |
+| Montículo de máximos | `MonticuloBinario` | 2 | Ranking de pruebas por relevancia | Insertar `O(log k)`, ranking `O(k log k)` |
+| **Diccionario (tabla hash)** | `TablaHashRasgos` | **3** | Índice invertido rasgo → personas: valida hilos y alimenta la libreta | Insertar/buscar `O(1)` promedio, rehash `O(n + m)` |
+| **Grafo no dirigido** | `GrafoCorcho` | **3** | Tablero de corcho: vértices = pistas y personas, aristas = hilos | Arista `O(grado)`, BFS/DFS `O(V + E)` |
+
+### Diccionario: `TablaHashRasgos`
+
+- **Clave:** un rasgo (`"usa bicicleta"`). **Valor:** lista enlazada **ordenada** con los índices de las personas que lo tienen.
+- **Hash djb2** (`h = h * 33 + c`) módulo el número de cubetas. Las colisiones se resuelven por **encadenamiento separado**.
+- Si el **factor de carga** pasa de 0,75 se hace **rehash** a `2m + 1` cubetas (7 → 15 → 31).
+- Cada caso usa dos instancias:
+  - `indiceRasgos`: la verdad del caso. Se consulta en `O(1)` promedio para aceptar o rechazar cada hilo.
+  - `libretaDetective`: se llena a medida que el jugador revisa fichas. Es lo que se ve en la pestaña "Libreta".
+
+### Grafo: `GrafoCorcho`
+
+- **Listas de adyacencia** hechas a mano. Grafo **no dirigido** y bipartito (pista ↔ persona).
+- `agregarArista` / `eliminarArista`: tender o retirar un hilo.
+- `grado` y `vecinosDeTipo`: cuántas pistas señalan a cada persona ("conecta con todas").
+- **DFS** (`componentesConexas`): agrupa a las personas que comparten pistas.
+- **BFS** (`caminoMasCorto`): cadena más corta entre dos pistas (por ejemplo `Fotografía → Carlos → Objeto`), dibujada en dorado.
+
+---
+
+## Estructura del proyecto
 
 ```text
 .
-├── Estructuras.h                     # Implementación de las estructuras de datos y lógica de casos
-├── servidor.cpp                      # Servidor HTTP multiplataforma (Winsock2 / POSIX) en el puerto 8081
-├── index.html                        # Interfaz gráfica compacta (Noche y Día en pantalla completa)
-├── styles.css                        # Diseño responsivo 100vh, animaciones del estrado y modales
-├── app.js                            # Cliente Fetch API, renderizado dinámico y validaciones visuales
-├── sprites/                          # Retratos ilustrados de personajes y abogados (.jpg / .png)
-│   ├── personaje_1.jpg
-│   ├── personaje_2.jpg
-│   ├── personaje_3.jpg
-│   ├── personaje_4.jpg
-│   ├── personaje_5.jpg
-│   ├── abogado_a.jpg
-│   └── abogado_b.jpg
-├── manual_de_usuario.pdf             # Guía paso a paso para instalar y jugar
-├── explicacion_estructuras_datos.pdf # Informe técnico: por qué y cómo se usa cada estructura
-└── README.md                         # Documentación principal del repositorio
+├── README.md
+├── GUIA_GODOT.md                 # Guía del cliente en Godot (para quien no conoce Godot)
+├── Documento Explicativo ... .pdf # Documentación de la entrega 2
+├── Manual de Usuario ... .pdf     # Manual de la entrega 2
+├── Respaldo Entrega 2/           # Copia intacta del código de la entrega 2
+└── Proyecto V3/
+    ├── Estructuras.h             # TODAS las estructuras de datos (entregas 1, 2 y 3)
+    ├── servidor.cpp              # Servidor HTTP local (127.0.0.1:8081) + reglas del juego
+    ├── servidor.exe              # Servidor compilado para Windows
+    ├── sprites/                  # Retratos originales (2048 px)
+    ├── index.html, app.js, styles.css   # Cliente web de la entrega 2 (ya no se usa)
+    └── cliente_godot/            # Proyecto de Godot 4.7 (interfaz nueva)
+        ├── project.godot
+        ├── escenas/              # principal, noche, dia, corcho (.tscn)
+        ├── scripts/              # api.gd, principal.gd, noche.gd, dia.gd, corcho.gd, ...
+        ├── tema/tema.tres        # Colores, fuentes y estilos
+        ├── sprites/              # Retratos (512 px) y expresiones/ (variantes por emoción)
+        ├── iconos/               # Evidencias y elementos gráficos en SVG
+        ├── shaders/              # Pixelado nocturno y bordes suaves de los retratos
+        └── herramientas/         # Scripts de desarrollo (prueba automática, reducir sprites)
 ```
 
 ---
 
-## Compilación y Ejecución
+## Compilar y ejecutar
 
-### Requisitos
-* Compilador **g++** con soporte para **C++14** (GCC en Linux o MinGW/MSYS2 en Windows).
-* Navegador web moderno (Chrome, Firefox, Edge o Brave).
-* Puerto local **`8081`** disponible.
+### 1. Compilar el servidor (solo si cambias el C++)
 
-### En Linux
-
-```bash
-g++ -std=c++14 servidor.cpp -o servidor
-./servidor
-```
-
-### En Windows (PowerShell)
+Windows (MinGW / MSYS2):
 
 ```powershell
-g++ -std=c++14 servidor.cpp -o servidor.exe -lws2_32
-.\servidor.exe
+cd "Proyecto V3"
+g++ -std=c++14 -O2 servidor.cpp -o servidor.exe -lws2_32 -static
 ```
 
+Linux:
+
+```bash
+cd "Proyecto V3"
+g++ -std=c++14 -O2 servidor.cpp -o servidor
+```
+
+### 2. Abrir el juego en Godot
+
+1. Abre Godot 4.7, elige **Importar** y selecciona `Proyecto V3/cliente_godot/project.godot`.
+2. Pulsa **F5** (Ejecutar proyecto).
+
+El juego **abre el servidor automáticamente** (`Proyecto V3/servidor.exe`, o `servidor` en Linux) y lo cierra al salir. Si prefieres abrirlo tú, ejecútalo antes en una terminal y deja la terminal abierta.
+
 > [!IMPORTANT]
-> **Nota para Windows 11:** Si PowerShell muestra el error *"Una directiva de Control de aplicaciones bloqueó este archivo"* al ejecutar `.\servidor.exe`, desactiva **Control inteligente de aplicaciones (Smart App Control)** en **Seguridad de Windows -> Control de aplicaciones y navegador -> Configuración de Control inteligente de aplicaciones**.
+> En Windows 11, si *Control inteligente de aplicaciones* bloquea `servidor.exe`, desactívalo en **Seguridad de Windows → Control de aplicaciones y navegador**, como en la entrega 2.
 
-### Abrir el juego
-1. Mantén abierta la terminal donde aparece `SERVIDOR DEL JUEGO ACTIVO EN: http://localhost:8081`.
-2. Abre `index.html` directamente en tu navegador (se recomienda pantalla completa con `F11`).
+Los casos personalizados se guardan en `casos_guardados.txt`, en la misma carpeta del servidor.
 
 ---
 
-## Flujo de Juego (Noche y Día)
+## Rutas del servidor
 
-1. **Asignar Detective:** Selecciona un detective disponible en la barra superior.
-2. **Investigar la Escena (Noche):** Haz clic en cada uno de los 5 implicados para revisar su retrato, coartada y rasgos; recolecta hasta **2 pistas forenses** con el botón **Recolectar Evidencia**.
-3. **Seleccionar Sospechosos:** Marca exactamente **2 sospechosos** y pulsa **Pasar al Día (Juzgado)**.
-4. **Dirigir la Audiencia (Día):** Abre las cartas en orden estricto:
-   * **Fase 1 (Amarillas):** Testimonios de los 3 testigos.
-   * **Fase 2 (Azules y Rosadas):** Evidencias de los abogados defensores.
-   * **Fase 3 (Naranjas):** Acusaciones cruzadas entre ambos sospechosos.
-5. **Dictar Sentencia:** Analiza el panel derecho **Pruebas Revisadas por Relevancia** y condena al culpable (es obligatorio abrir al menos una carta antes de emitir veredicto).
+Todas responden con el estado completo del juego en JSON.
 
----
-
-## Endpoints del Servidor Local
-
-El frontend se comunica con `servidor.cpp` en `http://localhost:8081` mediante respuestas JSON:
-
-| Método y Ruta | Acción en el Motor C++ |
+| Ruta | Acción |
 | :--- | :--- |
-| `GET /` | Retorna el estado completo actual en formato JSON |
-| `GET /asignar?id={0..3}` | Asigna un detective disponible al expediente activo |
-| `GET /evidencia` | Apila una nueva pista forense en `PilaEvidencias` (máx. 2) |
-| `GET /inspeccionar?idx={0..4}` | Muestra retrato, coartada y rasgos del individuo seleccionado |
-| `GET /alternar_sospechoso?idx={0..4}` | Alterna el rol entre Testigo y Sospechoso (máx. 2 sospechosos) |
-| `GET /pasar_dia` | Valida requisitos, construye `ArbolJuicio` e inicia la audiencia |
-| `GET /clic_carta?id={0..7}` | Valida fase en `ColaCircularTurnos`, consulta carta en `O(log V)` e inserta en `MonticuloBinario` |
-| `GET /veredicto?idx={0..4}` | Evalúa sentencia, extrae el caso en `O(log n)` liberando memoria en cascada y carga el siguiente |
+| `GET /` | Estado actual |
+| `GET /asignar?id=0..3` | Asigna un detective al caso activo |
+| `GET /inspeccionar?idx=0..4` | Revisa una ficha y anota sus rasgos en la libreta (**diccionario**) |
+| `GET /evidencia` | Recolecta una pista: se apila (**pila**) y se clava en el corcho (**vértice**) |
+| `GET /conectar?pista=K&ind=I` | Tiende un hilo. Se valida con `indiceRasgos` (**diccionario**) y se agrega la **arista** |
+| `GET /desconectar?pista=K&ind=I` | Retira un hilo (elimina la arista) |
+| `GET /consultar_rasgo?r=texto` | Consulta la libreta: rasgo → personas |
+| `GET /sellar?idx=I&rol=0\|1` | Sella como testigo (0) o sospechoso (1); máximo 2 sospechosos |
+| `GET /alternar_sospechoso?idx=I` | Igual que la entrega 2 (alterna el rol) |
+| `GET /pasar_dia` | Valida la noche (2 intentos) y construye el árbol del juicio con sus escenas de diálogo |
+| `GET /clic_carta?id=0..7` | Abre una carta (árbol + turnos + montículo) |
+| `GET /objetar?carta=X&prueba=Y` | Presenta la prueba Y contra la declaración X |
+| `GET /veredicto?idx=I` | Dicta sentencia, califica el caso y pasa al siguiente (cola con prioridad) |
+| `POST /crear_caso` | Crea y guarda un caso personalizado |
 
 ---
 
-## Documentación Adicional
+## Cambios respecto a la entrega 2
 
-* **Manual de Usuario:** Consulta `manual_de_usuario.pdf` para la guía visual de instalación, juego y solución de problemas.
-* **Informe Técnico de Estructuras:** Consulta `explicacion_estructuras_datos.pdf` para el análisis detallado de diseño, complejidades y gestión de memoria dinámica en el Heap.
+- **Interfaz nueva en Godot 4.7.** Reemplaza la web. El servidor sigue siendo la única fuente de verdad.
+- **Grafo y diccionario nuevos:** tablero de corcho con hilos rojos y libreta / índice invertido de rasgos.
+- **Correcciones de jugabilidad:**
+  - **El juicio ya no se resuelve solo.** Antes los pesos eran fijos y la prueba principal siempre señalaba al culpable. Ahora la relevancia es aleatoria y no depende de quién es culpable: hay que razonar con el testimonio clave, los registros horarios y las contradicciones.
+  - **Cada caso tiene una solución justa.** Un señuelo inocente encaja con las 2 pistas nocturnas y solo el culpable tiene el rasgo del testimonio del juicio.
+  - **Retratos coherentes.** Cada caso tiene 3 hombres y 2 mujeres, y cada persona recibe un retrato distinto y acorde. Antes podían salir caras que no correspondían.
+  - **Rasgos no visibles.** Se cambiaron los rasgos que se ven en los retratos ("usa lentes", "tiene cabello castaño", "tiene ojos azules") por otros que no se ven, para que el dibujo no contradiga las pistas.
+  - **Puntaje, amonestaciones y calificación** por caso.
+- **Segunda iteración de la entrega 3:**
+  - Noche con estética de escritorio: cabina de interrogatorio, documentos arrastrables y retratos pixelados.
+  - Día en primera persona desde el estrado, escenas de diálogo con emociones, "¡OBJECIÓN!" y corte de acusación (diseños propios).
+  - Evidencias gráficas: 18 objetos en SVG que el jugador interpreta.
+  - Casos con historia (víctima, lugar, método, hallazgo), relaciones y móviles.
+  - El profesor como personaje especial.
+  - 2 intentos en la noche: al segundo fallo el caso se archiva.
+- **Servidor:**
+  - Escucha solo en `127.0.0.1`, así Windows no pide permiso de firewall.
+  - Responde con `Content-Length`.
+  - Guarda los casos junto al ejecutable.
+  - Rutas organizadas en funciones.
 
 ---
 
