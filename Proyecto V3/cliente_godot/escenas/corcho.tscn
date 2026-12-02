@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/corcho.gd" id="1_corcho"]
+
+[node name="Corcho" type="VBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+script = ExtResource("1_corcho")
+
+[node name="Marco" type="PanelContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"PanelMarcoCorcho"
+
+[node name="Tablero" type="Control" parent="Marco"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+
+[node name="Items" type="Control" parent="Marco/Tablero"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CapaHilos" type="Control" parent="Marco/Tablero"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Analisis" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"PanelEscritorio"
+
+[node name="VBox" type="VBoxContainer" parent="Analisis"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="AnalisisTodas" type="Label" parent="Analisis/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Clava pistas en el corcho para empezar."
+autowrap_mode = 3
+
+[node name="AnalisisCadena" type="Label" parent="Analisis/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelPequeno"
+autowrap_mode = 3
+
+[node name="Ayuda" type="Label" parent="Analisis/VBox"]
+layout_mode = 2
+theme_type_variation = &"LabelPequeno"
+text = "Arrastra desde una pista hasta la foto de quien encaja con ella. Clic derecho sobre un hilo para retirarlo."
+autowrap_mode = 3

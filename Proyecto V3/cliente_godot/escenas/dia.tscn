@@ -1,0 +1,302 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dia.gd" id="1_dia"]
+[ext_resource type="Script" path="res://scripts/sala.gd" id="2_sala"]
+[ext_resource type="Script" path="res://scripts/dialogo_juicio.gd" id="3_dialogo"]
+[ext_resource type="Script" path="res://scripts/efectos.gd" id="4_efectos"]
+
+[node name="Dia" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_dia")
+
+[node name="Sala" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -148.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_sala")
+
+[node name="Actores" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -148.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Letrero" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 8.0
+offset_right = 260.0
+offset_bottom = 70.0
+grow_horizontal = 2
+
+[node name="VBox" type="VBoxContainer" parent="Letrero"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TituloCaso" type="Label" parent="Letrero/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelTitulo"
+theme_override_font_sizes/font_size = 18
+text = "· CASO ·"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="Fases" type="HBoxContainer" parent="Letrero/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="PlacaHora" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 200.0
+offset_bottom = 42.0
+theme_type_variation = &"PlacaNombre"
+
+[node name="LabelHora" type="Label" parent="PlacaHora"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.08, 0.03, 1)
+text = "Hora del crimen: --:--"
+
+[node name="Mesa" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -148.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"PanelEscritorio"
+
+[node name="HBox" type="HBoxContainer" parent="Mesa"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BotonExpediente" type="Button" parent="Mesa/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+tooltip_text = "Expediente: pruebas ordenadas por relevancia, evidencias y perfiles"
+text = "Expediente"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="Cartas" type="HBoxContainer" parent="Mesa/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Acciones" type="VBoxContainer" parent="Mesa/HBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BotonCorcho" type="Button" parent="Mesa/HBox/Acciones"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Corcho"
+
+[node name="BotonObjetar" type="Button" parent="Mesa/HBox/Acciones"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BotonRojo"
+text = "¡Objeción!"
+
+[node name="BotonSentencia" type="Button" parent="Mesa/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_type_variation = &"BotonPrincipal"
+tooltip_text = "Dictar sentencia"
+text = "Sentencia"
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="CapaExpediente" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Oscuro" type="ColorRect" parent="CapaExpediente"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Panel" type="PanelContainer" parent="CapaExpediente"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 24.0
+offset_right = -60.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"PanelPapel"
+
+[node name="VBox" type="VBoxContainer" parent="CapaExpediente/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Cabecera" type="HBoxContainer" parent="CapaExpediente/Panel/VBox"]
+layout_mode = 2
+
+[node name="Titulo" type="Label" parent="CapaExpediente/Panel/VBox/Cabecera"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LabelTituloPapel"
+theme_override_font_sizes/font_size = 22
+text = "Expediente del juicio"
+
+[node name="BotonCerrarExpediente" type="Button" parent="CapaExpediente/Panel/VBox/Cabecera"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Cerrar"
+
+[node name="Cuerpo" type="HBoxContainer" parent="CapaExpediente/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="ScrollRanking" type="ScrollContainer" parent="CapaExpediente/Panel/VBox/Cuerpo"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="ListaRanking" type="VBoxContainer" parent="CapaExpediente/Panel/VBox/Cuerpo/ScrollRanking"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ScrollPruebas" type="ScrollContainer" parent="CapaExpediente/Panel/VBox/Cuerpo"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ListaPruebas" type="VBoxContainer" parent="CapaExpediente/Panel/VBox/Cuerpo/ScrollPruebas"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="CapaElegir" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Oscuro" type="ColorRect" parent="CapaElegir"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Centro" type="CenterContainer" parent="CapaElegir"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CapaElegir/Centro"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_type_variation = &"PanelPapel"
+
+[node name="VBox" type="VBoxContainer" parent="CapaElegir/Centro/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TituloElegir" type="Label" parent="CapaElegir/Centro/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelTituloPapel"
+text = "Título"
+
+[node name="TextoElegir" type="Label" parent="CapaElegir/Centro/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_type_variation = &"LabelPapel"
+autowrap_mode = 3
+
+[node name="Opciones" type="VBoxContainer" parent="CapaElegir/Centro/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BotonCancelarElegir" type="Button" parent="CapaElegir/Centro/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Cancelar"
+
+[node name="Dialogo" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_dialogo")
+
+[node name="Efectos" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_efectos")

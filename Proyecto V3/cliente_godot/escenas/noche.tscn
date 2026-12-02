@@ -1,0 +1,189 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/noche.gd" id="1_noche"]
+[ext_resource type="PackedScene" path="res://escenas/corcho.tscn" id="2_corcho"]
+
+[node name="Noche" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_noche")
+
+[node name="Margen" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="Margen"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Columnas" type="HBoxContainer" parent="Margen/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Cabina" type="PanelContainer" parent="Margen/VBox/Columnas"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(296, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Margen/VBox/Columnas/Cabina"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TituloCabina" type="Label" parent="Margen/VBox/Columnas/Cabina/VBox"]
+layout_mode = 2
+theme_type_variation = &"LabelMaquina"
+theme_override_colors/font_color = Color(0.85, 0.86, 0.72, 1)
+text = "CABINA DE INTERROGATORIO"
+horizontal_alignment = 1
+
+[node name="Ventana" type="PanelContainer" parent="Margen/VBox/Columnas/Cabina/VBox"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+
+[node name="RetratoCabina" type="TextureRect" parent="Margen/VBox/Columnas/Cabina/VBox/Ventana"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 228)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Mostrador" type="PanelContainer" parent="Margen/VBox/Columnas/Cabina/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Margen/VBox/Columnas/Cabina/VBox/Mostrador"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="NombreCabina" type="Label" parent="Margen/VBox/Columnas/Cabina/VBox/Mostrador/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelMaquina"
+theme_override_colors/font_color = Color(0.95, 0.92, 0.8, 1)
+theme_override_font_sizes/font_size = 15
+text = "—"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="RelacionCabina" type="Label" parent="Margen/VBox/Columnas/Cabina/VBox/Mostrador/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelPequeno"
+theme_override_colors/font_color = Color(0.8, 0.78, 0.66, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="TituloFila" type="Label" parent="Margen/VBox/Columnas/Cabina/VBox"]
+layout_mode = 2
+theme_type_variation = &"LabelMaquina"
+theme_override_colors/font_color = Color(0.75, 0.77, 0.63, 1)
+theme_override_font_sizes/font_size = 12
+text = "FILA DE IMPLICADOS (clic para llamar)"
+horizontal_alignment = 1
+
+[node name="FilaImplicados" type="HBoxContainer" parent="Margen/VBox/Columnas/Cabina/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Espacio" type="Control" parent="Margen/VBox/Columnas/Cabina/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Tablero" type="HBoxContainer" parent="Margen/VBox/Columnas/Cabina/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Reloj" type="Label" parent="Margen/VBox/Columnas/Cabina/VBox/Tablero"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LabelMaquina"
+theme_override_colors/font_color = Color(0.55, 0.95, 0.55, 1)
+theme_override_font_sizes/font_size = 15
+text = "CRIMEN 00:00"
+
+[node name="Intentos" type="Label" parent="Margen/VBox/Columnas/Cabina/VBox/Tablero"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelMaquina"
+theme_override_colors/font_color = Color(0.95, 0.75, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "INTENTOS ●●"
+
+[node name="Pestanas" type="TabContainer" parent="Margen/VBox/Columnas"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+current_tab = 0
+
+[node name="Mesa" type="Control" parent="Margen/VBox/Columnas/Pestanas"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="Corcho" parent="Margen/VBox/Columnas/Pestanas" instance=ExtResource("2_corcho")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="BarraInferior" type="PanelContainer" parent="Margen/VBox"]
+layout_mode = 2
+theme_type_variation = &"PanelEscritorio"
+
+[node name="HBox" type="HBoxContainer" parent="Margen/VBox/BarraInferior"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Info" type="VBoxContainer" parent="Margen/VBox/BarraInferior/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="InfoCaso" type="Label" parent="Margen/VBox/BarraInferior/HBox/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Caso"
+clip_text = true
+
+[node name="InfoDetalle" type="Label" parent="Margen/VBox/BarraInferior/HBox/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelPequeno"
+text = "Detalle"
+clip_text = true
+
+[node name="BotonOrdenar" type="Button" parent="Margen/VBox/BarraInferior/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Vuelve a acomodar los documentos sobre la mesa"
+text = "Ordenar mesa"
+
+[node name="BotonEvidencia" type="Button" parent="Margen/VBox/BarraInferior/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Recolectar evidencia (0/2)"
+
+[node name="BotonPasarDia" type="Button" parent="Margen/VBox/BarraInferior/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BotonPrincipal"
+text = "Pasar al Día  →"

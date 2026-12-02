@@ -1,0 +1,429 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/principal.gd" id="1_principal"]
+[ext_resource type="PackedScene" path="res://escenas/noche.tscn" id="2_noche"]
+[ext_resource type="PackedScene" path="res://escenas/dia.tscn" id="3_dia"]
+[ext_resource type="PackedScene" path="res://escenas/corcho.tscn" id="4_corcho"]
+[ext_resource type="Script" path="res://scripts/panel_tecnico.gd" id="5_tecnico"]
+
+[node name="Principal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_principal")
+
+[node name="Fondo" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.09, 0.07, 0.06, 1)
+
+[node name="Raiz" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="BarraSuperior" type="PanelContainer" parent="Raiz"]
+layout_mode = 2
+theme_type_variation = &"PanelBarraSuperior"
+
+[node name="HBox" type="HBoxContainer" parent="Raiz/BarraSuperior"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Titulo" type="Label" parent="Raiz/BarraSuperior/HBox"]
+layout_mode = 2
+theme_type_variation = &"LabelTitulo"
+theme_override_font_sizes/font_size = 15
+text = "INVESTIGACIÓN FORENSE Y JUZGADO PENAL"
+
+[node name="PlacaFase" type="PanelContainer" parent="Raiz/BarraSuperior/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"PlacaNombre"
+
+[node name="LabelFase" type="Label" parent="Raiz/BarraSuperior/HBox/PlacaFase"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.1, 0.08, 0.03, 1)
+theme_override_font_sizes/font_size = 13
+text = "NOCHE · INVESTIGADOR"
+
+[node name="Espacio" type="Control" parent="Raiz/BarraSuperior/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Detectives" type="HBoxContainer" parent="Raiz/BarraSuperior/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Detectives: clic en uno libre para asignarlo al caso"
+theme_override_constants/separation = 6
+
+[node name="BotonTecnico" type="Button" parent="Raiz/BarraSuperior/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Panel técnico de estructuras de datos (F1)"
+text = "F1"
+
+[node name="BotonAyuda" type="Button" parent="Raiz/BarraSuperior/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Cómo jugar"
+text = "?"
+
+[node name="Banner" type="PanelContainer" parent="Raiz"]
+layout_mode = 2
+theme_type_variation = &"PanelBanner"
+
+[node name="HBox" type="HBoxContainer" parent="Raiz/Banner"]
+layout_mode = 2
+
+[node name="Mensaje" type="Label" parent="Raiz/Banner/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Conectando con el servidor..."
+clip_text = true
+
+[node name="Puntaje" type="Label" parent="Raiz/Banner/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.85, 0.45, 1)
+text = "Puntaje: 0"
+
+[node name="Separador" type="VSeparator" parent="Raiz/Banner/HBox"]
+layout_mode = 2
+
+[node name="Cola" type="Label" parent="Raiz/Banner/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelPequeno"
+text = ""
+
+[node name="Contenido" type="Control" parent="Raiz"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Noche" parent="Raiz/Contenido" instance=ExtResource("2_noche")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="Dia" parent="Raiz/Contenido" instance=ExtResource("3_dia")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="CapaCorchoDia" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Oscuro" type="ColorRect" parent="CapaCorchoDia"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Margen" type="MarginContainer" parent="CapaCorchoDia"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 120
+theme_override_constants/margin_top = 60
+theme_override_constants/margin_right = 120
+theme_override_constants/margin_bottom = 40
+
+[node name="VBox" type="VBoxContainer" parent="CapaCorchoDia/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Cabecera" type="HBoxContainer" parent="CapaCorchoDia/Margen/VBox"]
+layout_mode = 2
+
+[node name="Titulo" type="Label" parent="CapaCorchoDia/Margen/VBox/Cabecera"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LabelTitulo"
+text = "Tablero de corcho"
+
+[node name="BotonCerrarCorcho" type="Button" parent="CapaCorchoDia/Margen/VBox/Cabecera"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Volver al juicio"
+
+[node name="CorchoDia" parent="CapaCorchoDia/Margen/VBox" instance=ExtResource("4_corcho")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PanelTecnico" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -470.0
+offset_top = 50.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 2
+script = ExtResource("5_tecnico")
+
+[node name="VBox" type="VBoxContainer" parent="PanelTecnico"]
+layout_mode = 2
+
+[node name="Titulo" type="Label" parent="PanelTecnico/VBox"]
+layout_mode = 2
+theme_type_variation = &"LabelTitulo"
+theme_override_font_sizes/font_size = 16
+text = "Panel técnico · Estructuras de datos"
+
+[node name="Texto" type="RichTextLabel" parent="PanelTecnico/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+theme_override_font_sizes/normal_font_size = 13
+theme_override_font_sizes/bold_font_size = 14
+theme_override_font_sizes/mono_font_size = 13
+
+[node name="Avisos" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Modal" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Oscuro" type="ColorRect" parent="Modal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Centro" type="CenterContainer" parent="Modal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Modal/Centro"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelPapel"
+
+[node name="VBox" type="VBoxContainer" parent="Modal/Centro/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TituloModal" type="Label" parent="Modal/Centro/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelTituloPapel"
+theme_override_font_sizes/font_size = 22
+text = "Título"
+
+[node name="TextoModal" type="Label" parent="Modal/Centro/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_type_variation = &"LabelPapel"
+theme_override_font_sizes/font_size = 15
+text = "Texto"
+autowrap_mode = 3
+
+[node name="ExtraModal" type="VBoxContainer" parent="Modal/Centro/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Botones" type="HBoxContainer" parent="Modal/Centro/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="BotonModalCancelar" type="Button" parent="Modal/Centro/Panel/VBox/Botones"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Cancelar"
+
+[node name="BotonModalOk" type="Button" parent="Modal/Centro/Panel/VBox/Botones"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BotonPrincipal"
+text = "Entendido"
+
+[node name="Ayuda" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Oscuro" type="ColorRect" parent="Ayuda"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Centro" type="CenterContainer" parent="Ayuda"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Ayuda/Centro"]
+custom_minimum_size = Vector2(860, 560)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Ayuda/Centro/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Titulo" type="Label" parent="Ayuda/Centro/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"LabelTitulo"
+theme_override_font_sizes/font_size = 24
+text = "Cómo jugar"
+
+[node name="TextoAyuda" type="RichTextLabel" parent="Ayuda/Centro/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="BotonCerrarAyuda" type="Button" parent="Ayuda/Centro/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+theme_type_variation = &"BotonPrincipal"
+text = "¡A investigar!"
+
+[node name="Conexion" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Oscuro" type="ColorRect" parent="Conexion"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.05, 0.07, 0.97)
+
+[node name="Centro" type="CenterContainer" parent="Conexion"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Conexion/Centro"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Titulo" type="Label" parent="Conexion/Centro/VBox"]
+layout_mode = 2
+theme_type_variation = &"LabelTitulo"
+theme_override_font_sizes/font_size = 26
+text = "INVESTIGACIÓN FORENSE Y JUZGADO PENAL"
+horizontal_alignment = 1
+
+[node name="TextoConexion" type="Label" parent="Conexion/Centro/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+text = "Conectando con el servidor del juego..."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BotonReintentar" type="Button" parent="Conexion/Centro/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Reintentar"
+
+[node name="Transicion" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="TextoTransicion" type="Label" parent="Transicion"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"LabelTitulo"
+theme_override_font_sizes/font_size = 40
+text = "NOCHE"
+horizontal_alignment = 1
+vertical_alignment = 1
